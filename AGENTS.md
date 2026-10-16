@@ -649,6 +649,13 @@ Full contract — credential handshake, room revalidation, socket cleanup scopin
 - `Upload` is valid only inside a mutation flagged for file upload: `mutation([cnst.File], { fileUpload: true }).body("files", [Upload])`, as the `file` module does. It is not a model field type. The other body args of such a mutation arrive typed as in a JSON body. A file's `type` on the server is what its name implies, not its bytes — check the bytes when the type matters.
 - Bytes are `Binary`, never `Any` — see Scalar & Field Type Reference. A `Binary` return travels as base64 in an
   HTTP body, and a return declared `Any` that turns out to be bytes fails instead of reaching the caller as `{}`.
+- **A model or scalar argument is checked against the request schema before the handler runs** — HTTP, websocket
+  and MCP alike. A field of the wrong JSON type (`"3"` for an `Int`, an object where a relation takes its id), a
+  value outside its enum, or a required field that is absent or `null` answers 400 `base.error.invalidArgument` /
+  `base.error.requiredArgument` with `data.name` naming the path (`data.items.2.price`). A field with a default may
+  be left out, and an undeclared key is dropped rather than refused, so an app built against an older schema keeps
+  working and a body can never set a field its input does not declare. A primitive argument keeps its text
+  coercion (`?limit=3`). A stored model's input keeps an absent field absent, so an update sets only what it carries.
 
 ### Binary Pubsub And Mutation Verbs
 
