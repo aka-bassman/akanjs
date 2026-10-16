@@ -783,6 +783,12 @@ Conventions that hold for both shapes:
 
 - State-machine preconditions throw in `document.ts`; cross-document rules throw in `service.ts`; request-level policy belongs in `signal.ts` guards.
 - Best-effort code returns a sentinel (`null`, `undefined`, `[0, 0]`, `{}`). There are no Result/Either wrappers.
+- **An endpoint names the errors it throws on purpose: `errors: { 409: ["ticket.error.locked"] }`** in its signal
+  option, by status, with keys its dictionary's `.error({})` defines (boot warns about one it does not). That one
+  declaration is each status's OpenAPI response (the wire shape, `error` enumerating the keys) and a line of the MCP
+  tool's description, which is all an agent reads; outside production, throwing a key it leaves out warns once.
+  `base.error.*` belongs to the framework and is never declared. A caller narrows with `Err.is(error, "ticket.error.locked")`,
+  which also reads an error restored from another server.
 - `try/catch` is rare and always converts an exception into a decision, never swallows one. Guards catch → `logger.warn` → `return false`; adapters catch → `logger.error` → `return null`; UI uses `try/finally` to reset a spinner. A bodyless `catch {}` is acceptable only with a one-line reason.
 - Store actions do not `try/catch` — let the framework toast the `Err`. Client-side validation failure is `msg.error("<key>")` plus an early return, never a throw.
 - **A server-side `fetch.clone({ origin })` opens no websocket unless `connect: true`**, and neither does a clone of
