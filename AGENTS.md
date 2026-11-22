@@ -51,7 +51,8 @@ and infrastructure. A workspace is Bun-first: `apps/<app>` holds pages, domain m
 
 ## Read First
 
-A common task's docs in one `cat` before writing code; the path rules below still hold for each file you touch.
+A common task's docs in one `cat` before writing code. With the path rules of the files you write, they are enough to
+start; `pageRule`, `ssrRule` and `cssRule` answer a question they leave open.
 
 - Pages over an outside HTTP API, no stored model: `.agents/skills/akan-{service,page}/SKILL.md
   .agents/skills/akan-service/references/akanApi-{services-and-adapters,endpoints}.md
